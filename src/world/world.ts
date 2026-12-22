@@ -27,7 +27,7 @@ export class World {
   readonly traffic: Traffic;
   readonly sun = new THREE.DirectionalLight(0xffedcb, 3.7);
   private sky = new Sky(); private horizon = buildHorizon();
-  private parked: Parked; private trees: Trees; private grass: Grass;
+  readonly parked: Parked; private trees: Trees; private grass: Grass;
   private right = new THREE.Vector3(); private up = new THREE.Vector3();
 
   constructor(track: Track, masks: Masks, renderer: THREE.WebGLRenderer, readonly detail: Detail) {

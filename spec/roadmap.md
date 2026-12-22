@@ -8,6 +8,7 @@
 - [x] Train, traffic, four secret awards
 - [x] Guide line and coned-off side roads
 - [x] Realistic player, traffic and parked cars
+- [x] Cars get shunted when hit
 - [x] Touch controls
 - [x] Published on GitHub Pages
 

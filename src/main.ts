@@ -14,6 +14,7 @@ import { DT, KART_RADIUS, Kart, type Controls } from './game/physics';
 import { brakeGlow, makeKart, kartById, vehicleById, vehicleThumbs, type KartView, type VehicleId } from './game/kart-model';
 import { Particles, SkidMarks } from './game/effects';
 import { Cones } from './game/cones';
+import { Shunt } from './game/shunt';
 import { GuideLine } from './world/guide';
 import { ChaseCamera } from './world/camera';
 import { DETAIL, World } from './world/world';
@@ -51,6 +52,7 @@ const world = new World(track, masks, renderer, detail);
 const { scene, train, traffic } = world;
 const colliders = new Colliders();
 const cones = new Cones(track, masks, colliders);
+const shunt = new Shunt(colliders, world.parked.cars, traffic.cars, train);
 const guide = new GuideLine(track);
 scene.add(cones.mesh, guide.mesh);
 const rig = new ChaseCamera(innerWidth / innerHeight, masks);
@@ -100,7 +102,7 @@ function award(id: AwardId) {
   hud?.big(AWARDS[id].name, true, 1900);
   hud?.banner(AWARD_LINES[id], false, 3000);
 }
-function resetSideQuests() { quests.reset(); raceAwards = []; shownHint = ''; carryCoffee(false); train.reset(); traffic.reset(); cones.reset(); }
+function resetSideQuests() { quests.reset(); raceAwards = []; shownHint = ''; carryCoffee(false); train.reset(); shunt.reset(); traffic.reset(); cones.reset(); }
 sfx.setMuted(profile.muted);
 
 const kart = new Kart();
@@ -366,6 +368,11 @@ function effects(dt: number) {
     const w = wheelWorld(-2.3, 0, tmpV);
     particles.emit(w.x, 0.7, w.z, -kart.vx * 0.2, 0.5, -kart.vz * 0.2, 0xffd23f, 0.55, 0.3, 0.6);
   }
+  // tyre smoke from cars being shoved sideways
+  for (const b of shunt.moving) if (b.y < 0.05 && Math.hypot(b.vx, b.vz) > 5 && Math.random() < dt * 34) {
+    const end = Math.random() < 0.5 ? 1.3 : -1.3, side = Math.random() < 0.5 ? 0.8 : -0.8, c = Math.cos(b.h), s = Math.sin(b.h);
+    particles.emit(b.x + c * end - s * side, 0.3, b.z + s * end + c * side, b.vx * 0.1, 1.0, b.vz * 0.1, 0xe9ecf2, 0.8, 0.7, 2.4);
+  }
   particles.update(dt);
 }
 
@@ -403,8 +410,10 @@ function world3d() {
     const vn = kart.vx * h.nx + kart.vz * h.nz;
     if (vn < 3) { const k = 7 - vn; kart.vx += h.nx * k; kart.vz += h.nz * k; if (vn < -1.5) { sfx.bump(-vn + 6); rig.bump(-vn + 8); hud?.banner('The train wins', true, 1600); } }
   }
-  const t = traffic.collide(kart);
-  if (t > 2) { sfx.bump(t); rig.bump(t); if (time - tootAt > 1.2) { tootAt = time; sfx.toot(); } }
+  const t = shunt.hitBy(kart);
+  shunt.step(DT);
+  const crunch = shunt.takeCrunch(); if (crunch > 2.5) sfx.bump(crunch * 0.6);
+  if (t.speed > 2) { sfx.bump(t.speed); rig.bump(t.speed); if (t.driver && time - tootAt > 1.2) { tootAt = time; sfx.toot(); } }
   const c = cones.collide(kart);
   if (c) { const k = Math.max(0.8, 1 - 0.05 * c); kart.vx *= k; kart.vz *= k; if (kart.speed > 2) sfx.bump(3 + c); }
   cones.update(DT);
@@ -486,7 +495,7 @@ function tick(now: number) {
 
   if (mode === 'race') effects(dt); else particles.update(dt);
   brakeGlow.value += ((mode === 'race' && ctl.brake > 0 ? 1 : 0) - brakeGlow.value) * Math.min(1, dt * 14);
-  if (mode === 'race' || mode === 'menu') { if (mode === 'menu') { train.step(dt); if (train.t > 130) train.reset(); traffic.step(dt, kart, train.ringing); } train.pose(); traffic.pose(); }
+  if (mode === 'race' || mode === 'menu') { if (mode === 'menu') { train.step(dt); if (train.t > 130) train.reset(); traffic.step(dt, kart, train.ringing); shunt.step(dt); } train.pose(); traffic.pose(); }
 
   const cam = freeCam ?? rig.camera;
   cam.updateMatrixWorld();
@@ -506,7 +515,7 @@ document.getElementById('loading')?.remove();
 
 // Expose for debugging in dev
 if (import.meta.env.DEV || params.has('test')) Object.assign(window, {
-  kart, track, race: () => race, renderer, scene, rig, startRace, world, train, traffic, pilot, colliders, masks, cones, guide,
+  kart, track, race: () => race, renderer, scene, rig, startRace, world, train, traffic, pilot, colliders, masks, cones, guide, shunt,
   /** put a camera anywhere, looking along a heading (for comparing with Street View); null goes back to the chase view */
   view: (x: number, z: number, heading: number, y = 2.4, pitch = 0, fov = 75) => { freeCam = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.3, 3200); freeCam.position.set(x, y, z); freeCam.lookAt(x + Math.cos(heading), y + Math.tan(pitch), z + Math.sin(heading)); },
   chase: () => (freeCam = null),

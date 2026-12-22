@@ -6,3 +6,4 @@
 * **Addition**: ADR-005, guide line and cones, after the first play test.
 * **Addition**: car models, after rebuilding every car from real references.
 * **Update**: foliage note, after making canopies keep their shape at every distance.
+* **Update**: car physics, shunting other cars.

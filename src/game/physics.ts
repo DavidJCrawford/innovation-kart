@@ -158,7 +158,7 @@ export class Kart {
     this.z += this.vz * DT;
 
     // collisions
-    const hit = colliders.resolve(this, KART_RADIUS);
+    const hit = colliders.resolve(this, KART_RADIUS, false);
     this.lastHit = hit;
     this.hitSpeed = 0;
     if (hit) {

@@ -22,7 +22,12 @@ School Kart's model at about 1.5 times the speed, with steering that calms down 
 Freight trains reach the Ruakura Lane crossing 47.5 s and 108 s after GO, every race, so it can be learned. Bells and lights start 7.5 s before; the half barriers then take 2.6 s to drop. The train is solid and takes about 7 s to pass. Hitting a lowered arm nearly halves your speed. A clean fast lap can just beat both trains.
 
 ## Traffic
-Eleven slow cars (30 to 43 km/h) drive the same lap keeping left, which puts traffic in both directions on Ruakura Lane. They brake for the player, each other and the train. Bumping one costs speed and earns a toot. Everything runs in the fixed step, so races are repeatable.
+Eleven slow cars (30 to 43 km/h) drive the same lap keeping left, which puts traffic in both directions on Ruakura Lane. They brake for the player, each other and the train. Hitting one earns a toot and shunts it (below).
+
+### Shunting
+Any other car, in traffic or parked, is shoved, spun, rocked and thrown aside when hit, harder the faster the impact. A nudge barely moves it; a 100 km/h hit from behind sends it 20 to 40 m, usually off the road. Nothing flips or gets damaged. Shunted cars knock into other cars and stop at walls, trees and fences, and the train throws them clear. Traffic sits for about a second, then steers back to its lane. Parked cars stay where they end up until the next race. The player loses up to about two thirds of the closing speed. Traffic ignores touches under 2 m/s.
+
+ Everything runs in the fixed step, so races are repeatable.
 
 ## Secret awards
 | Award | How |

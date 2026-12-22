@@ -14,6 +14,7 @@ export const boxAt = (x: number, z: number, hx: number, hz: number, rot: number)
 /** Static world colliders with a coarse grid, plus a short list of moving ones. */
 export class Colliders {
   boxes: Box[] = [];
+  private nCars: number;
   circles: Circle[] = [];
   segs: Seg[] = [];
   private cell = 12;
@@ -21,6 +22,7 @@ export class Colliders {
 
   constructor() {
     for (const b of SITE.buildings) this.addLoop(pairs(b.p), true);
+    this.nCars = SITE.cars.length; // first in the list, so they can be left out
     for (const [x, z, rot] of SITE.cars) this.boxes.push(boxAt(x, z, 2.1, 0.88, rot));
     for (const [x, z, r, k] of SITE.trees) this.circles.push({ x, z, r: k === 'p' ? 0.62 : k === 's' || k === 'w' ? 0.2 : Math.min(0.6, r * 0.09) });
     for (const [x, z] of SITE.towers) this.boxes.push(boxAt(x, z, 2.6, 2.6, 0.2));
@@ -53,8 +55,11 @@ export class Colliders {
     this.segs.forEach((s, i) => this.insert(Math.min(s.ax, s.bx) - pad, Math.min(s.az, s.bz) - pad, Math.max(s.ax, s.bx) + pad, Math.max(s.az, s.bz) + pad, e => e.s.push(i)));
   }
 
-  /** Resolve a circle against everything; returns the strongest hit (or null). Moves pos. */
-  resolve(pos: V2, radius: number): Hit | null {
+  /**
+   * Resolve a circle against everything; returns the strongest hit (or null). Moves pos.
+   * `cars` counts parked cars, where they started; driving leaves them to `Shunt`, as they move.
+   */
+  resolve(pos: V2, radius: number, cars = true): Hit | null {
     let strongest: Hit | null = null;
     const apply = (h: Hit | null) => {
       if (!h) return;
@@ -63,7 +68,7 @@ export class Colliders {
     };
     const e = this.grid.get(this.key(Math.floor(pos.x / this.cell), Math.floor(pos.z / this.cell)));
     if (e) {
-      for (const i of e.b) apply(circleBox(pos, radius, this.boxes[i]));
+      for (const i of e.b) if (cars || i >= this.nCars) apply(circleBox(pos, radius, this.boxes[i]));
       for (const i of e.c) {
         const c = this.circles[i], dx = pos.x - c.x, dz = pos.z - c.z, d = Math.hypot(dx, dz), min = radius + c.r;
         if (d < min && d > 1e-6) apply({ nx: dx / d, nz: dz / d, depth: min - d });
