@@ -10,9 +10,13 @@ export class Resolution {
   }
   frame(ms: number) {
     if (ms > 200 || ms <= 0) return; // tab was hidden
-    this.ms.push(ms); if (this.ms.length < 90) return;
-    const s = this.ms.sort((a, b) => a - b), mid = s[45], slow = s[76]; this.ms = [];
-    if (mid > 19 || slow > 26) { this.set(this.ratio * 0.86); this.good = -4; }
+    this.ms.push(ms); const n = this.ms.length;
+    // judge a calm stretch over 90 frames, but step in after half a second when it is clearly struggling
+    // (the typical frame decides, so one hitch while something loads doesn't count)
+    const struggling = n >= 18 && n < 90 && n % 6 === 0 && [...this.ms].sort((a, b) => a - b)[n >> 1] > 24;
+    if (n < 90 && !struggling) return;
+    const s = this.ms.sort((a, b) => a - b), mid = s[n >> 1], slow = s[Math.floor(n * 0.85)]; this.ms = [];
+    if (struggling || mid > 19 || slow > 26) { this.set(this.ratio * 0.86); this.good = -4; }
     else if (slow < 17.6 && ++this.good >= 4) { this.set(this.ratio * 1.1); this.good = 0; }
   }
   private set(v: number) { v = Math.max(this.min, Math.min(this.max, v)); if (Math.abs(v - this.ratio) < 0.02) return; this.ratio = v; this.r.setPixelRatio(v); }

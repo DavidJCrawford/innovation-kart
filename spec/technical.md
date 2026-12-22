@@ -19,7 +19,7 @@ Vite, TypeScript, three.js. No server. Fixed 120 Hz simulation, interpolated ren
 Static scenery is merged into 110 m chunks sharing one material whose shader draws cladding, brick and roofing. Ground is one plane painted from the masks. Trees and parked cars are instanced; each tree keeps one canopy at every distance, so it never changes shape as you approach. Between 75 and 130 m only leaves hidden inside the canopy shrink away. Parked cars swap to a light model beyond 32 m (16 m on phones), lose their shadow beyond 95 m, and are hidden past 420 m (300 m on phones) or well behind the camera. Traffic is instanced too, with rolling wheels. One directional light with a 3072² shadow map follows the camera, snapped to texels.
 
 ## Performance
-Target 60 fps on an M-series MacBook. `game/quality.ts` moves the pixel ratio between 1 and 2 to hold it. On the development MacBook, forced-synchronous frames at 2520x1575 took 8 to 17 ms, slowest on the avenue; a full live lap held 60 fps at pixel ratio 2 (M4, 1440x900 window). Phones and tablets use the `mid` detail level (2048² shadows and masks, less grass). `?detail=mid` or `?detail=high` overrides.
+Target 60 fps on an M-series MacBook. `game/quality.ts` moves the pixel ratio between 1 and 2 to hold it. It reacts within about half a second when frames are clearly slow. On the development MacBook, forced-synchronous frames at 2520x1575 took 8 to 17 ms, slowest on the avenue; a full live lap held 60 fps at pixel ratio 2 (M4, 1440x900 window). Phones and tablets use the `mid` detail level (2048² shadows and masks, less grass). `?detail=mid` or `?detail=high` overrides.
 
 ## Testing
 See the `?test` hooks in `CLAUDE.md`.
