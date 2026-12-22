@@ -14,10 +14,10 @@ import { Parked, Traffic } from './cars';
 import { Train } from './train';
 
 /** How much scenery to draw. `high` is the target (an M-series MacBook); `mid` is for phones and tablets. */
-export interface Detail { name: 'high' | 'mid'; shadow: number; shadowSpan: number; grass: number; nearTrees: number; small: boolean }
+export interface Detail { name: 'high' | 'mid'; shadow: number; shadowSpan: number; grass: number; small: boolean }
 export const DETAIL: Record<'high' | 'mid', Detail> = {
-  high: { name: 'high', shadow: 3072, shadowSpan: 80, grass: 38000, nearTrees: 52, small: false },
-  mid: { name: 'mid', shadow: 2048, shadowSpan: 60, grass: 9000, nearTrees: 28, small: true },
+  high: { name: 'high', shadow: 3072, shadowSpan: 80, grass: 38000, small: false },
+  mid: { name: 'mid', shadow: 2048, shadowSpan: 60, grass: 9000, small: true },
 };
 
 export class World {
@@ -45,7 +45,7 @@ export class World {
     s.add(signs.build(renderer.capabilities.getMaxAnisotropy()));
     this.parked = new Parked(detail.small ? 16 : 32, detail.small); s.add(this.parked.group);
     s.add(buildHedges());
-    this.trees = new Trees(detail.nearTrees); s.add(this.trees.group);
+    this.trees = new Trees(detail.small, detail.shadowSpan * 1.15); s.add(this.trees.group);
     this.grass = new Grass(detail.grass); s.add(this.grass.mesh);
     this.traffic = new Traffic(track, 11, detail.small); s.add(this.traffic.group, this.train.group);
 
