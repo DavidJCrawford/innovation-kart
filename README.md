@@ -6,7 +6,7 @@ One flat-out lap from Waikato Innovation Park to the Ruakura research campus and
 
 ![The plane-tree avenue on Ruakura Lane](docs/avenue.jpg)
 
-Up the plane-tree avenue, round Melody and Waihanga Lanes, over the railway, through the campus and home: about 3.5 km of real roads, modelled from OpenStreetMap with details matched by eye. Beat your ghost, mind the train, and find the four secret awards.
+Up the plane-tree avenue, round Melody and Waihanga Lanes, over the railway, through the campus and home: about 3.5 km of real roads, modelled from OpenStreetMap with details matched by eye. Follow the blue line, beat your ghost, mind the train, and find the four secret awards.
 
 ## Controls
 

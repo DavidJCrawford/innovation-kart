@@ -219,6 +219,7 @@ export class UI {
           <p><strong>Mini-turbo:</strong> hold drift through a corner while steering into it. Sparks turn blue, then orange. Let go for a boost.</p>
           <p><strong>The railway:</strong> when the bells ring a train is coming. Wait for it or be quick. You cross twice.</p>
           <p><strong>Perfect start:</strong> press drive just as the third light comes on.</p>
+          <p><strong>Where to go:</strong> follow the blue line. Roads closed off with cones are not part of the lap.</p>
           <p>One lap, about 3.5 km. Keep to the road: grass is slow, slower cars keep left, and the clock only counts if you follow the route. There are four secret awards to find.</p>
           <p class="credit">Roads, building outlines and trees: © OpenStreetMap contributors, under the Open Database Licence.</p>
           <div class="actions"><button class="btn primary" data-a="back">Got it</button></div>
@@ -325,7 +326,7 @@ export class Hud {
   private bannerTimer = 0; private bigTimer = 0; private deltaTimer = 0;
   private toMini: (x: number, z: number) => [number, number];
 
-  constructor(track: Track, kartColor: string, onRestart: () => void, onQuit: () => void) {
+  constructor(private track: Track, kartColor: string, onRestart: () => void, onQuit: () => void) {
     this.el = h(`
       <div class="hud" aria-hidden="true">
         <div class="tl"><div class="cap place">Ready</div><div class="lapc"></div><div class="hudbtns"><button class="restart" data-a="restart" tabindex="-1">Restart <span class="key">⌫</span></button><button class="restart quit" data-a="quit" tabindex="-1">Quit</button></div></div>
@@ -375,7 +376,7 @@ export class Hud {
   }
   private kartColor: string;
 
-  update(o: { fraction: number; place: string; ticks: number; best: number | null; train: { x: number; z: number } | null; speed: number; charge: number; boosting: boolean; kart: { x: number; z: number }; ghost: { x: number; z: number } | null }) {
+  update(o: { fraction: number; place: string; ticks: number; best: number | null; train: { x: number; z: number } | null; progress: number; speed: number; charge: number; boosting: boolean; kart: { x: number; z: number }; ghost: { x: number; z: number } | null }) {
     const lap = `${Math.floor(o.fraction * 100)}<small>%</small>`;
     if (this.placeEl.textContent !== o.place) this.placeEl.textContent = o.place;
     if (lap !== this.last.lap) { this.lapEl.innerHTML = lap; this.last.lap = lap; }
@@ -391,6 +392,10 @@ export class Hud {
     const c = this.miniCtx;
     c.clearRect(0, 0, this.mini.width, this.mini.height);
     c.drawImage(this.miniBase, 0, 0);
+    // the stretch coming up, in the guide line's colour
+    c.beginPath();
+    for (let i = o.progress; i <= Math.min(this.track.finish, o.progress + 420); i += 6) { const s = this.track.samples[i], [x, y] = this.toMini(s.x, s.z); i === o.progress ? c.moveTo(x, y) : c.lineTo(x, y); }
+    c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#00b4d8'; c.lineWidth = 9; c.stroke();
     if (o.ghost) {
       const [gx, gy] = this.toMini(o.ghost.x, o.ghost.z);
       c.beginPath(); c.arc(gx, gy, 9, 0, Math.PI * 2); c.strokeStyle = '#1d2547'; c.lineWidth = 7; c.stroke(); c.strokeStyle = '#f7f8fb'; c.lineWidth = 3; c.stroke();

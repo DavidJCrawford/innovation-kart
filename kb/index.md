@@ -26,3 +26,4 @@ license: MIT
 * [ADR-002 Locked third-person camera](decisions/adr-002-locked-chase-camera.md) - The view is always behind the car.
 * [ADR-003 Joke business names](decisions/adr-003-joke-names.md) - Signs hint at real tenants without using their names or logos.
 * [ADR-004 Fixed train timetable](decisions/adr-004-fixed-train-timetable.md) - Trains come at the same race times every lap.
+* [ADR-005 Guide line ahead of the car, cones on side roads](decisions/adr-005-guide-line-and-cones.md) - How players find the lap on real roads with many turnings.

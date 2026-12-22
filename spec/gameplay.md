@@ -7,6 +7,11 @@
 - Progress is followed along the route, so cutting across the grass does not count. After 5 s well off the route a hint suggests the reset key, which puts the car back at its last progress.
 - The best lap is saved as a ghost and replayed as a faint car.
 
+## Finding the way
+- A glowing blue line with moving chevrons runs along the middle of the road, from just in front of the car to about 150 m ahead, fading out at the far end. Only that stretch is drawn because Ruakura Lane is used three times. It stops at the finish.
+- The minimap paints the next 420 m in the same blue.
+- Orange cones close every road, car park and driveway that leaves the lap. Hitting them sends them flying and costs some speed. They stand up again each race. Traffic and the secret award spots are not affected.
+
 ## Camera
 Locked third-person chase view, no toggle. About 7 m back and 3 m up, dropping back and widening with speed (58° to 71°, more with a boost), leaning a little in corners. It looks partly along the direction of travel so slides read clearly. It never enters a building, and foliage near it dissolves.
 

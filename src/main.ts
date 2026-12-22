@@ -13,6 +13,8 @@ import { TouchControls, goFullscreenLandscape, isTouchDevice, rotatePrompt } fro
 import { DT, KART_RADIUS, Kart, type Controls } from './game/physics';
 import { brakeGlow, makeKart, kartById, vehicleById, vehicleThumbs, type KartView, type VehicleId } from './game/kart-model';
 import { Particles, SkidMarks } from './game/effects';
+import { Cones } from './game/cones';
+import { GuideLine } from './world/guide';
 import { ChaseCamera } from './world/camera';
 import { DETAIL, World } from './world/world';
 import { Input } from './game/input';
@@ -48,6 +50,9 @@ clearRoads(masks, track);
 const world = new World(track, masks, renderer, detail);
 const { scene, train, traffic } = world;
 const colliders = new Colliders();
+const cones = new Cones(track, masks, colliders);
+const guide = new GuideLine(track);
+scene.add(cones.mesh, guide.mesh);
 const rig = new ChaseCamera(innerWidth / innerHeight, masks);
 const particles = new Particles();
 const skids = new SkidMarks();
@@ -95,7 +100,7 @@ function award(id: AwardId) {
   hud?.big(AWARDS[id].name, true, 1900);
   hud?.banner(AWARD_LINES[id], false, 3000);
 }
-function resetSideQuests() { quests.reset(); raceAwards = []; shownHint = ''; carryCoffee(false); train.reset(); traffic.reset(); }
+function resetSideQuests() { quests.reset(); raceAwards = []; shownHint = ''; carryCoffee(false); train.reset(); traffic.reset(); cones.reset(); }
 sfx.setMuted(profile.muted);
 
 const kart = new Kart();
@@ -400,6 +405,9 @@ function world3d() {
   }
   const t = traffic.collide(kart);
   if (t > 2) { sfx.bump(t); rig.bump(t); if (time - tootAt > 1.2) { tootAt = time; sfx.toot(); } }
+  const c = cones.collide(kart);
+  if (c) { const k = Math.max(0.8, 1 - 0.05 * c); kart.vx *= k; kart.vz *= k; if (kart.speed > 2) sfx.bump(3 + c); }
+  cones.update(DT);
   if (train.armHit(kart)) { kart.vx *= 0.55; kart.vz *= 0.55; sfx.bump(9); rig.bump(8); }
 }
 
@@ -429,6 +437,7 @@ function tick(now: number) {
   input.poll();
   touch?.visible(mode === 'race');
 
+  guide.mesh.visible = !!race && race.phase !== 'finished' && (mode === 'race' || mode === 'paused');
   if ((mode === 'race') && race) {
     acc += dt;
     let steps = 0;
@@ -448,12 +457,13 @@ function tick(now: number) {
     ghostView.root.visible = !!g && profile.ghost;
     if (g) poseKartView(ghostView, g.x, g.z, g.heading);
     rig.follow(x, z, kart.ph + dh * a, kart.vx, kart.vz, kart.speed, kart.steerVis, kart.boostTime > 0, dt);
+    guide.update(race.progressIdx, dt, time);
     if (train.ringing) { const v = Math.max(0, 1 - Math.hypot(x - CROSSING.x, z - CROSSING.z) / 260); sfx.bell(v * v); if (hornFor > 0) { hornFor = -1; sfx.horn(0.25 + v * 0.75); } }
     sfx.engine(true, kart.speed, ctl.throttle, kart.slip, kart.boostTime > 0);
     hud?.update({
       fraction: race.fraction, place: race.phase === 'countdown' ? 'Ready' : placeAt(race.progressIdx), ticks: race.raceTicks,
       best: store.best()?.totalTicks ?? null, train: train.front,
-      speed: kart.speed, charge: kart.drifting ? kart.charge : 0, boosting: kart.boostTime > 0,
+      progress: race.progressIdx, speed: kart.speed, charge: kart.drifting ? kart.charge : 0, boosting: kart.boostTime > 0,
       kart: { x, z }, ghost: g,
     });
     // only touch the banner when the hint changes, so other banners can show
@@ -496,7 +506,7 @@ document.getElementById('loading')?.remove();
 
 // Expose for debugging in dev
 if (import.meta.env.DEV || params.has('test')) Object.assign(window, {
-  kart, track, race: () => race, renderer, scene, rig, startRace, world, train, traffic, pilot, colliders, masks,
+  kart, track, race: () => race, renderer, scene, rig, startRace, world, train, traffic, pilot, colliders, masks, cones, guide,
   /** put a camera anywhere, looking along a heading (for comparing with Street View); null goes back to the chase view */
   view: (x: number, z: number, heading: number, y = 2.4, pitch = 0, fov = 75) => { freeCam = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.3, 3200); freeCam.position.set(x, y, z); freeCam.lookAt(x + Math.cos(heading), y + Math.tan(pitch), z + Math.sin(heading)); },
   chase: () => (freeCam = null),
