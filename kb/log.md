@@ -4,3 +4,4 @@
 
 * **Creation**: knowledge base started with the first version of the game (site, map data, rendering notes, target device, four decisions).
 * **Addition**: ADR-005, guide line and cones, after the first play test.
+* **Addition**: car models, after rebuilding every car from real references.

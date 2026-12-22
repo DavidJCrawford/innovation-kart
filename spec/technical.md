@@ -16,7 +16,7 @@ Vite, TypeScript, three.js. No server. Fixed 120 Hz simulation, interpolated ren
 | `ui/`, `share/`, `storage` | Menus, HUD, touch, share card, saved bests (`innovationkart.*`) |
 
 ## Rendering
-Static scenery is merged into 110 m chunks sharing one material whose shader draws cladding, brick and roofing. Ground is one plane painted from the masks. Trees and parked cars are instanced; trees swap to light foliage beyond 52 m. One directional light with a 3072² shadow map follows the camera, snapped to texels.
+Static scenery is merged into 110 m chunks sharing one material whose shader draws cladding, brick and roofing. Ground is one plane painted from the masks. Trees and parked cars are instanced; trees swap to light foliage beyond 52 m. Parked cars swap to a light model beyond 32 m (16 m on phones), lose their shadow beyond 95 m, and are hidden past 420 m (300 m on phones) or well behind the camera. Traffic is instanced too, with rolling wheels. One directional light with a 3072² shadow map follows the camera, snapped to texels.
 
 ## Performance
 Target 60 fps on an M-series MacBook. `game/quality.ts` moves the pixel ratio between 1 and 2 to hold it. On the development MacBook, forced-synchronous frames at 2520x1575 took 8 to 17 ms, slowest on the avenue; a full live lap held 60 fps at pixel ratio 2 (M4, 1440x900 window). Phones and tablets use the `mid` detail level (2048² shadows and masks, less grass). `?detail=mid` or `?detail=high` overrides.
@@ -26,3 +26,6 @@ See the `?test` hooks in `CLAUDE.md`.
 
 ## Deploy
 Pushing `main` builds and publishes to GitHub Pages at `/innovation-kart/`.
+
+## Cars
+All cars are generated in `src/cars/`: `shape.ts` (lofts and small parts), `skin.ts` (painted detail), `material.ts` (paint, reflections, brake lights), `wheels.ts`, `road.ts` (shared road-car body), `racer.ts`, `electric.ts`, `truck.ts` and `everyday.ts` (hatch, SUV, ute, van, sedan, electric). `game/kart-model.ts` assembles the player's car, the ghost and the garage pictures; `world/cars.ts` places parked cars and traffic. The real cars they follow are listed in [Car models](../kb/tech/car-models.md).

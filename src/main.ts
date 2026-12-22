@@ -349,7 +349,7 @@ function effects(dt: number) {
   const onDirt = kart.surface === Surface.Gravel, onGrass = kart.surface === Surface.Grass;
   const sliding = kart.drifting || kart.slip > 0.45;
   for (const side of [0, 1] as const) {
-    const w = wheelWorld(-0.95, side ? 1.0 : -1.0, tmpV);
+    const w = wheelWorld(-1.45, side ? 0.82 : -0.82, tmpV);
     if (sliding && sp > 5 && !onGrass) skids.add(side, w, onDirt ? 0.6 : 0.9);
     else skids.add(side, null, 0);
     const rate = dt * 60;
@@ -363,7 +363,7 @@ function effects(dt: number) {
     }
   }
   if (kart.boostTime > 0 && Math.random() < dt * 40) {
-    const w = wheelWorld(-1.6, 0, tmpV);
+    const w = wheelWorld(-2.3, 0, tmpV);
     particles.emit(w.x, 0.7, w.z, -kart.vx * 0.2, 0.5, -kart.vz * 0.2, 0xffd23f, 0.55, 0.3, 0.6);
   }
   particles.update(dt);
@@ -511,6 +511,8 @@ if (import.meta.env.DEV || params.has('test')) Object.assign(window, {
   view: (x: number, z: number, heading: number, y = 2.4, pitch = 0, fov = 75) => { freeCam = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.3, 3200); freeCam.position.set(x, y, z); freeCam.lookAt(x + Math.cos(heading), y + Math.tan(pitch), z + Math.sin(heading)); },
   chase: () => (freeCam = null),
   setAutopilot: (on: boolean) => (autopilot = on),
+  /** the cars themselves, for looking at them up close */
+  cars: () => ({ player: kartView, ghost: ghostView, carryCoffee, brakeGlow }),
   /** run the simulation synchronously for n seconds (tests: hidden tabs throttle rAF) */
   frame: (n = 1) => { for (let i = 0; i < n; i++) tick(last + 1000 / 60); },
   noAutoPause: () => (autoPause = false),

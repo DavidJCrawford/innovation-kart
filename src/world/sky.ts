@@ -51,6 +51,18 @@ export class Sky {
   }
 }
 
+/** What car paint reflects: this sky over a dark tree line and the road, so the bodywork shows its curves. */
+export function carReflections(r: THREE.WebGLRenderer, sky: Sky) {
+  const p = new THREE.PMREMGenerator(r), s = new THREE.Scene(), rnd = seeded(12);
+  const parent = sky.mesh.parent; s.add(sky.mesh);
+  const flat = (c: number) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
+  s.add(new THREE.Mesh(new THREE.CircleGeometry(40, 32).rotateX(-Math.PI / 2).translate(0, -1.2, 0), flat(0x77797b)));
+  for (let i = 0; i < 46; i++) { const a = (i / 46) * Math.PI * 2, h = 1.5 + rnd() * 2.6; const t = new THREE.Mesh(new THREE.BoxGeometry(2.6, h, 0.2), flat([0x3a4d2a, 0x4a5f35, 0x2f4022][i % 3])); t.position.set(Math.cos(a) * 15, h / 2 - 1.2, Math.sin(a) * 15); t.lookAt(0, t.position.y, 0); s.add(t); }
+  const t = p.fromScene(s, 0.012, 0.1, 60).texture;
+  s.remove(sky.mesh); parent?.add(sky.mesh); p.dispose();
+  return t;
+}
+
 /** Distant tree lines and the Waikato hills, as two soft silhouettes around the horizon. */
 export function buildHorizon(): THREE.Group {
   const g = new THREE.Group(), r = seeded(5);

@@ -7,6 +7,7 @@
 - [x] Landmark buildings, avenue, campus, railway, paddocks
 - [x] Train, traffic, four secret awards
 - [x] Guide line and coned-off side roads
+- [x] Realistic player, traffic and parked cars
 - [x] Touch controls
 - [x] Published on GitHub Pages
 
