@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MINI_SPACE } from '../game/layout';
 import { SITE, seeded } from '../game/site';
 import type { Kart } from '../game/physics';
 import { body, settle, type Body, type Driver, type ParkedCar } from '../game/shunt';
@@ -12,7 +13,7 @@ const MIX: [Kind, number][] = [['hatch', 0.3], ['suv', 0.3], ['sedan', 0.14], ['
 const pick = (u: number) => { for (const [k, w] of MIX) { if (u < w) return k; u -= w; } return 'hatch' as Kind; };
 
 /** how hard each kind is to shove; the player's car is 1 */
-const MASS: Record<Kind, number> = { hatch: 0.9, sedan: 1, electric: 1.15, suv: 1.15, ute: 1.25, van: 1.3 };
+const MASS: Record<Kind, number> = { hatch: 0.9, sedan: 1, electric: 1.15, suv: 1.15, ute: 1.25, van: 1.3, mini: 1 };
 const euler = new THREE.Euler();
 /** where to draw a car, including any hop and rocking */
 const poseOf = (b: Body, m: THREE.Matrix4) => m.makeRotationFromEuler(euler.set(b.lean, -b.h, b.dip, 'YXZ')).setPosition(b.x, b.y + Math.abs(b.lean) * 0.5, b.z);
@@ -39,8 +40,12 @@ export class Parked {
       const spot: Spot = { ...b, home: [x, z, h], moved: false, cell: 0, m: poseOf(b, new THREE.Matrix4()), c: new THREE.Color(k === 'van' && r() < 0.7 ? 0xf4f5f5 : PAINTS[Math.floor(r() * PAINTS.length)]) };
       by.get(k)!.push(spot); this.cars.push(spot);
     }
+    { // the one red Mini
+      const [x, z, h] = MINI_SPACE, b = body(x, z, h, HALF_LENGTH.mini, MASS.mini), mini: Spot = { ...b, home: [x, z, h], moved: false, cell: 0, m: poseOf(b, new THREE.Matrix4()), c: new THREE.Color(0xb80f14) };
+      by.set('mini', [mini]); this.cars.push(mini);
+    }
     for (const [kind, list] of by) {
-      const hi = everyday(kind, small ? 512 : 1024, 1), mat = carMaterial({ skin: hi.skin.textures() });
+      const hi = everyday(kind, small ? 512 : 1024, kind === 'mini' && !small ? 2 : 1), mat = carMaterial({ skin: hi.skin.textures() });
       const mk = (g: THREE.BufferGeometry, shadow = true) => { const m = new THREE.InstancedMesh(g, mat, list.length); m.setColorAt(0, list[0].c); m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; };
       const lo = whole(everyday(kind, 64, 0)).build(), speck = whole(everyday(kind, 64, 0), true).build();
       this.sets.push({ list, near: mk(whole(hi).build()), mid: mk(lo), far: mk(speck, false) });

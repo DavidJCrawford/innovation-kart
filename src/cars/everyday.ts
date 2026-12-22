@@ -3,12 +3,14 @@ import { block, box, F, loft, Mesher, pipe, stations, wheelWell, type Corner, ty
 import { INK, Skin, type Ink } from './skin';
 import { mirrors, numberPlate, roadBody, RoadSkin, type Level, type RoadSpec } from './road';
 import { MODEL3, modelThree } from './electric';
+import { electricMini, MINI } from './mini';
 import { wheel, type WheelSpec } from './wheels';
 
 /** The cars you actually see in a Hamilton car park. Shapes follow a small Toyota hybrid hatch, a Corolla
  *  saloon, a RAV4, a Ford Ranger, a HiAce and a Model 3, without badges. */
 export const KINDS = ['hatch', 'suv', 'ute', 'van', 'sedan', 'electric'] as const;
-export type Kind = (typeof KINDS)[number];
+/** the mini is a one-off: parked behind the glass office, never in traffic */
+export type Kind = (typeof KINDS)[number] | 'mini';
 
 const HATCH: RoadSpec = {
   top: [[-2, 0.72], [-1.985, 0.92], [-1.93, 1.08], [-1.78, 1.29], [-1.62, 1.41], [-1.3, 1.45], [-0.6, 1.478], [-0.1, 1.472], [0.25, 1.42], [0.6, 1.275], [0.95, 1.09], [1.15, 1.0], [1.5, 0.935], [1.8, 0.835], [1.94, 0.72], [2, 0.56]],
@@ -51,21 +53,22 @@ const VAN: RoadSpec = {
   wide: [[-2.36, 0.8], [-2.28, 0.84], [-1.8, 0.847], [1.5, 0.847], [1.95, 0.83], [2.2, 0.77], [2.34, 0.67]],
   sill: [[-2.36, 0.42], [-2.2, 0.32], [-1.9, 0.25], [1.9, 0.24], [2.2, 0.27], [2.34, 0.36]], fx: 1.4, rx: -1.17, r: 0.33, arch: 0.385, noseBend: 0.16, tailBend: 0.03, hip: 0.6, edgeR: 0.1, split: 0.8,
 };
-const SPECS: Record<Kind, RoadSpec> = { hatch: HATCH, suv: SUV, ute: UTE, van: VAN, sedan: SEDAN, electric: MODEL3 };
+const SPECS: Record<Kind, RoadSpec> = { hatch: HATCH, suv: SUV, ute: UTE, van: VAN, sedan: SEDAN, electric: MODEL3, mini: MINI };
 /** half length, for collisions */
-export const HALF_LENGTH: Record<Kind, number> = { hatch: 2.0, suv: 2.3, ute: 2.68, van: 2.36, sedan: 2.32, electric: 2.4 };
+export const HALF_LENGTH: Record<Kind, number> = { hatch: 2.0, suv: 2.3, ute: 2.68, van: 2.36, sedan: 2.32, electric: 2.4, mini: 1.93 };
 const WHEELS: Record<Kind, WheelSpec> = {
   hatch: { r: 0.31, w: 0.195, rim: 0.2, style: 'alloy' }, sedan: { r: 0.325, w: 0.21, rim: 0.222, style: 'alloy' }, suv: { r: 0.36, w: 0.235, rim: 0.235, style: 'alloy', color: 0x6d7278 },
-  ute: { r: 0.39, w: 0.265, rim: 0.235, style: 'alloy', color: 0x34373b }, van: { r: 0.33, w: 0.195, rim: 0.195, style: 'steel', color: 0xb9bdc1 }, electric: { r: 0.335, w: 0.235, rim: 0.24, style: 'turbine', color: 0x5b6066 },
+  ute: { r: 0.39, w: 0.265, rim: 0.235, style: 'alloy', color: 0x34373b }, van: { r: 0.33, w: 0.195, rim: 0.195, style: 'steel', color: 0xb9bdc1 }, electric: { r: 0.335, w: 0.235, rim: 0.24, style: 'turbine', color: 0x5b6066 }, mini: { r: 0.32, w: 0.215, rim: 0.24, style: 'alloy', color: 0x8b9096 },
 };
 export interface Everyday { body: Mesher; wheel: Mesher; hubs: [number, number, number][]; skin: Skin }
 
 const smoke: Ink = { c: '#07090c', r: 0.05, m: 0.1 }, cladding: Ink = { c: '#1a1b1d', r: 0.75 };
 
 export function everyday(kind: Kind, px: number, level: Level): Everyday {
-  const s = SPECS[kind], spec = { ...WHEELS[kind], low: level === 0, mid: true }, wh = wheel(spec);
+  const s = SPECS[kind], spec = { ...WHEELS[kind], low: level === 0, mid: level < 2 }, wh = wheel(spec);
   let m: Mesher, k: Skin;
   if (kind === 'electric') ({ m, k } = modelThree(px, level));
+  else if (kind === 'mini') ({ m, k } = electricMini(px, level));
   else {
     const X0 = kind === 'ute' ? -2.8 : -2.45;
     k = new Skin(px, X0, kind === 'ute' ? 5.5 : 4.9, kind === 'van' ? 2.02 : kind === 'ute' ? 1.86 : 1.72); m = new Mesher(k);

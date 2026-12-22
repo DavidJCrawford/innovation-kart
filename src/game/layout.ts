@@ -8,6 +8,9 @@ import type { Track } from './track';
  */
 const v = (...n: number[]): V2[] => { const o: V2[] = []; for (let i = 0; i < n.length; i += 2) o.push({ x: n[i], z: n[i + 1] }); return o; };
 
+/** the red electric Mini behind the glass insurance office, in the space beside the white car: x, z, heading */
+export const MINI_SPACE: [number, number, number] = [30.95, 7.5, 1.2];
+
 export type FenceKind = 'post' | 'chain' | 'shade' | 'hedge' | 'security' | 'rail';
 export interface Fence { kind: FenceKind; pts: V2[]; h: number }
 /** post = post and wire, chain = mesh court fence, shade = green shade cloth, security = black palisade */

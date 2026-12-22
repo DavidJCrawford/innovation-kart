@@ -10,6 +10,7 @@
 - [x] Realistic player, traffic and parked cars
 - [x] Cars get shunted when hit
 - [x] The two buildings at the Melody Lane corner modelled face by face
+- [x] Red electric Mini parked behind the glass office
 - [x] Touch controls
 - [x] Published on GitHub Pages
 

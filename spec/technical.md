@@ -29,4 +29,4 @@ See the `?test` hooks in `CLAUDE.md`.
 Pushing `main` builds and publishes to GitHub Pages at `/innovation-kart/`.
 
 ## Cars
-All cars are generated in `src/cars/`: `shape.ts` (lofts and small parts), `skin.ts` (painted detail), `material.ts` (paint, reflections, brake lights), `wheels.ts`, `road.ts` (shared road-car body), `racer.ts`, `electric.ts`, `truck.ts` and `everyday.ts` (hatch, SUV, ute, van, sedan, electric). `game/kart-model.ts` assembles the player's car, the ghost and the garage pictures; `world/cars.ts` places parked cars and traffic. The real cars they follow are listed in [Car models](../kb/tech/car-models.md).
+All cars are generated in `src/cars/`: `shape.ts` (lofts and small parts), `skin.ts` (painted detail), `material.ts` (paint, reflections, brake lights), `wheels.ts`, `road.ts` (shared road-car body), `racer.ts`, `electric.ts`, `mini.ts`, `truck.ts` and `everyday.ts` (hatch, SUV, ute, van, sedan, electric). `game/kart-model.ts` assembles the player's car, the ghost and the garage pictures; `world/cars.ts` places parked cars and traffic. The real cars they follow are listed in [Car models](../kb/tech/car-models.md).

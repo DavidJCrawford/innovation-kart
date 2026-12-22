@@ -9,6 +9,9 @@ Roads, footpaths, building outlines, railway, pylons, speed bumps, zebra crossin
 ## Landmarks
 Plane-tree avenue (the showpiece), glass insurer's office on the Melody corner, black finned office, dark corrugated office with a stepped roof, red louvres and a winged avenue entrance, white cafe, dairy plant, crossing with half barriers, white weatherboard campus buildings, seven-storey tower, oval with rugby posts, copper beeches, shade-cloth fence and paddocks with cows.
 
+## One-offs
+A red electric Mini (plate WATT UP) is parked behind the glass insurer's office, in the space beside the white car. It appears nowhere else, and can be shunted like any parked car.
+
 ## Names
 Every business name is a joke with invented lettering, never a real logo. The entrance board uses the real park name because it is the place.
 

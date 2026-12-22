@@ -15,6 +15,7 @@ Proportions were judged by eye from photographs on Wikimedia Commons. The photos
 | Mini Truck | Slammed 1967-68 Chevrolet C10: chrome bumpers, full-width grille, wood bed, billet wheels |
 | Hatch, sedan, SUV | Toyota Aqua, Corolla, RAV4 |
 | Ute, van, electric | Ford Ranger double cab (2022), Toyota HiAce, Model 3 |
+| Parked one-off | Electric three-door Mini Cooper (J01), red with a black roof; 3.86 m long, 1.76 wide, 1.46 high |
 
 * **Shape:** each body is a loft: a cross-section that changes along the car, with wheel arches cut out.
 * **Detail:** glass, shut lines, lamps, grilles and plates are painted in code onto a skin projected from the side, top, front and rear. A second skin holds roughness, metalness and glow.

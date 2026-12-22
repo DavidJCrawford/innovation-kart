@@ -1,5 +1,5 @@
 import { pairs, SITE, type V2 } from './site';
-import { FENCES, SOLID_BOXES, solidPosts } from './layout';
+import { FENCES, MINI_SPACE, SOLID_BOXES, solidPosts } from './layout';
 
 export interface Box { cx: number; cz: number; hx: number; hz: number; c: number; s: number }
 export interface Circle { x: number; z: number; r: number }
@@ -22,8 +22,9 @@ export class Colliders {
 
   constructor() {
     for (const b of SITE.buildings) this.addLoop(pairs(b.p), true);
-    this.nCars = SITE.cars.length; // first in the list, so they can be left out
+    this.nCars = SITE.cars.length + 1; // first in the list, so they can be left out
     for (const [x, z, rot] of SITE.cars) this.boxes.push(boxAt(x, z, 2.1, 0.88, rot));
+    this.boxes.push(boxAt(MINI_SPACE[0], MINI_SPACE[1], 1.93, 0.88, MINI_SPACE[2]));
     for (const [x, z, r, k] of SITE.trees) this.circles.push({ x, z, r: k === 'p' ? 0.62 : k === 's' || k === 'w' ? 0.2 : Math.min(0.6, r * 0.09) });
     for (const [x, z] of SITE.towers) this.boxes.push(boxAt(x, z, 2.6, 2.6, 0.2));
     for (const f of FENCES) this.addLoop(f.pts, false);
