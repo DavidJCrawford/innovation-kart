@@ -41,6 +41,8 @@ export const SOLID_BOXES: [number, number, number, number, number][] = [
   [58.2, 53.5, 2.0, 0.45, -1.3],    // stone gabion wall at the Melody Lane corner
   [90.2, 291.5, 3.4, 0.5, -0.1],    // and at the Waihanga corner
   [92.6, 316, 2.6, 0.25, 1.35],      // Innovation Park entrance sign
+  [43.8, 37.6, 3.0, 1.3, -1.97],     // outside stair on the glass insurance office
+  [26.6, 114.1, 4.5, 0.75, 0.04],    // and on the dark workshop-office
 ];
 
 /** rugby posts on the oval, one pair at each end */

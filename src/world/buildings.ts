@@ -1,5 +1,6 @@
 import { SITE, pairs, seeded, type Building, type V2 } from '../game/site';
 import { Builder, PAT } from './materials';
+import { darkOffice, glassOffice } from './heroes';
 import type { SignLook, Signs } from './signs';
 
 type Win = 'none' | 'sash' | 'ribbon' | 'curtain' | 'small' | 'fins';
@@ -34,7 +35,7 @@ const BY_ID: Record<number, Partial<Style> & { like?: Style }> = {
   // campus north and west
   187746113: { h: 7.4, levels: 2, wall: 0xf2f0e8, pat: PAT.plain, win: 'ribbon', roof: 'flat', roofCol: 0xc9cfcb, base: 0x8d7056, baseH: 0, trim: 0xe9e7de, frame: 0xffffff, glass: 0x355064 },
   187749093: { like: industrial, h: 7, wall: 0xf0f1ee, win: 'small', roofCol: 0xc6d0cb, levels: 2, pitch: 0.12 },
-  187749207: { h: 4.2, wall: 0xf4f4ee, roofCol: 0xb8c9bb },
+  187749207: { h: 3.9, wall: 0xf1f1ec, pat: PAT.plain, roof: 'gable', pitch: 0.42, eave: 0.3, win: 'none', roofCol: 0xb9b8a0, trim: 0x2f7a52 },
   187746746: { h: 4.4, wall: 0xf2f1ea, roofCol: 0xd9dedb, win: 'ribbon' },
   187749205: { h: 6.4, levels: 2, wall: 0xeeebdc, roofCol: 0x86a487, trim: 0x2f5a45, doors: 0x2f5a45, pitch: 0.36 },
   683645681: { h: 3.8, wall: 0xeeebdc, roofCol: 0x86a487, trim: 0x2f5a45 },
@@ -211,6 +212,8 @@ export function buildBuildings(B: Builder): Map<number, Placed> {
     if (b.id === 944080070) { silo(B, c, 7.4, 13, 0xe9edee); continue; }
     const s = styleOf(b, c, r);
     out.set(b.id, { b, c, es, s });
+    if (b.id === 187746061) { glassOffice(B, p); flatRoof(B, p, es, s); continue; }
+    if (b.id === 187746060) { darkOffice(B, p); continue; }
     const base = s.baseH ?? 0;
     for (const e of es) {
       if (e.l < 0.05) continue;
@@ -266,18 +269,6 @@ const face = (p: Placed, nx: number, nz: number) => { let best = p.es[0], bs = -
 
 /** Details that make the hero buildings recognisable. */
 function landmarks(B: Builder, m: Map<number, Placed>) {
-  // the timber-framed office block along the avenue: big overhanging roof on raking posts, rust-coloured screens
-  const t = m.get(187746060);
-  if (t) for (const e of t.es) if (e.l > 7) {
-    const n = Math.floor(e.l / 6);
-    for (let i = 0; i <= n; i++) {
-      const [x, z] = along(e, Math.min(e.l - 0.2, (i * e.l) / n + 0.1));
-      B.bar([x + e.nx * 0.9, 0, z + e.nz * 0.9], [x + e.nx * 1.9, t.s.h - 0.1, z + e.nz * 1.9], 0.28, 0x8a6a48);
-      if (i % 3 === 1 && i < n) { const [x0, z0] = along(e, (i * e.l) / n + 0.8), [x1, z1] = along(e, (i * e.l) / n + 4.8); B.wall(x0, z0, x1, z1, 4.4, 7.1, e.nx, e.nz, 0x9d4531, PAT.boards, 0.35); }
-    }
-    const a = Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x);
-    B.box((e.a.x + e.b.x) / 2 + e.nx * 1.1, t.s.h - 0.05, (e.a.z + e.b.z) / 2 + e.nz * 1.1, e.l / 2 + 1.2, 0.3, 1.4, a, 0x3d4248, PAT.gloss);
-  }
   // tan-brown aggregate panels between the windows of the main research block
   const r = m.get(187746113);
   if (r) for (const e of r.es) if (e.l > 5) for (const y of [0.35, 4.0]) { const [x0, z0] = along(e, 0.5), [x1, z1] = along(e, e.l - 0.5); B.wall(x0, z0, x1, z1, y, y + 0.72, e.nx, e.nz, 0x937761, PAT.aggregate, 0.05); }
@@ -288,16 +279,17 @@ function landmarks(B: Builder, m: Map<number, Placed>) {
 
 /** Joke versions of the names on the buildings (no real logos or trade names). */
 export function buildingSigns(S: Signs, m: Map<number, Placed>) {
-  const put = (id: number, nx: number, nz: number, look: SignLook, w: number, h: number, y?: number, shift = 0) => {
+  const put = (id: number, nx: number, nz: number, look: SignLook, w: number, h: number, y?: number, shift = 0, edge?: number) => {
     const p = m.get(id); if (!p) return;
-    const e = face(p, nx, nz), [x, z] = along(e, e.l * (0.5 + shift));
+    const e = edge === undefined ? face(p, nx, nz) : p.es[edge], [x, z] = along(e, e.l * (0.5 + shift));
     S.add(look, x + e.nx * 0.42, y ?? p.s.h - h * 0.5 - 0.55, z + e.nz * 0.42, Math.atan2(e.nz, e.nx), Math.min(w, e.l * 0.95), h);
   };
-  put(187746061, 0.95, 0.2, { bg: '#1c3a63', fg: '#ffffff', text: 'OMG', sub: 'Oh My Goodness Insurance' }, 5, 2.4, 10.4);
+  put(187746061, 0, 0, { bg: '#1c3a63', fg: '#ffffff', text: 'OMG', sub: 'Oh My Goodness Insurance' }, 5, 2.4, 10.4, -0.1, 6);
   put(187746061, -0.3, 1, { bg: '#1c3a63', fg: '#ffffff', text: 'OMG', sub: 'Oh My Goodness Insurance' }, 5, 2.4, 10.4);
   put(908243730, 0, -1, { bg: '#1f2226', fg: '#ffffff', text: 'SkyPint', sub: 'level 3: the good fridge' }, 5.4, 2.4, 11, -0.28);
   put(908243730, -1, 0, { bg: '#1f2226', fg: '#ffffff', text: 'SkyPint' }, 5, 1.8, 11.2);
-  put(187746060, 1, 0.2, { bg: '#2f343b', fg: '#f2c14e', text: 'ToruTickTock', sub: 'innovation, on time-ish' }, 8, 1.7, 6.2);
+  const toru = { bg: '#565866', fg: '#ffffff', text: 'ToruTickTock' };
+  put(187746060, 0, 0, toru, 5, 0.95, 3.75, -0.36, 23); put(187746060, 0, 0, toru, 5, 0.95, 3.75, 0.2, 12);
   put(1133613323, 0, 1, { bg: '#2a2d31', fg: '#ffffff', text: 'LEAVE EATERY', icon: '☕', sub: 'flat whites and exits' }, 8, 1.7, 4.9);
   put(1133613324, 0, 1, { bg: '#eff2f3', fg: '#2c5fa8', text: 'Park Central-ish' }, 7, 1.3);
   put(453604961, 0.2, 1, { bg: '#3a3e44', fg: '#ffffff', text: 'TETRA SNACK', sub: 'it folds, it pours' }, 9, 1.9, 7.2);

@@ -7,3 +7,4 @@
 * **Addition**: car models, after rebuilding every car from real references.
 * **Update**: foliage note, after making canopies keep their shape at every distance.
 * **Update**: car physics, shunting other cars.
+* **Update**: route and place, how the two buildings at the Melody Lane corner really look from every side.
