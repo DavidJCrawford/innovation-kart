@@ -1,0 +1,16 @@
+# Roadmap
+
+## v1
+- [x] Map pipeline from OpenStreetMap
+- [x] One-lap route with splits, ghost and share card
+- [x] Locked chase camera
+- [x] Landmark buildings, avenue, campus, railway, paddocks
+- [x] Train, traffic, four secret awards
+- [x] Touch controls
+- [x] Published on GitHub Pages
+
+## Ideas
+- [ ] Confirm feel and timing with real drivers, then tune the train timetable
+- [ ] Test on real iPhones and iPads
+- [ ] More hand detail along Waihanga Lane and the dairy plant
+- [ ] Time of day or rain
